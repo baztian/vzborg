@@ -52,6 +52,9 @@ VZBORG_PASSPHRASE='MySecretBorgRepositoryPassphrase'
 #
 # Uncomment and edit to send VzBorg statistics by mail
 #NOTIFY_TO="admin@example.com"
+# Set to "failure" to send mail only for failed backup and purge jobs.
+# The default is "all", which sends mail for both successful and failed jobs.
+#NOTIFY_ON="failure"
 
 # REPOSITORY PURGING
 # 

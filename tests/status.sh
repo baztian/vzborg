@@ -216,4 +216,46 @@ if [[ -e $MOCK_MAIL ]]; then
     printf 'Help unexpectedly sent mail\n' >&2
     exit 1
 fi
+
+export NOTIFY_ON=failure
+run 0 backup -i 101
+check 'Overall status: SUCCESS' "$work/out"
+if [[ -e $MOCK_MAIL ]]; then
+    printf 'Successful backup unexpectedly sent mail\n' >&2
+    exit 1
+fi
+run 0 purge -i 101
+check 'Overall status: SUCCESS' "$work/out"
+if [[ -e $MOCK_MAIL ]]; then
+    printf 'Successful purge unexpectedly sent mail\n' >&2
+    exit 1
+fi
+
+export FAIL_DUMP_IDS=101
+run 2 backup -i 101
+check '^Subject: .* backup default FAILED statistics\.' "$MOCK_MAIL"
+unset FAIL_DUMP_IDS
+
+export FAIL_PRUNE_IDS=101
+run 2 purge -i 101
+check '^Subject: .* purge default FAILED statistics\.' "$MOCK_MAIL"
+unset FAIL_PRUNE_IDS
+
+export FAIL_REPOSITORY=1
+run 1 backup -i 101
+check 'Overall status: FAILED' "$MOCK_MAIL"
+unset FAIL_REPOSITORY
+
+export SIGNAL_COMPACT=1
+run 143 backup -i 101 -p
+check 'Overall status: FAILED' "$MOCK_MAIL"
+unset SIGNAL_COMPACT
+
+export NOTIFY_ON=all
+run 0 backup -i 101
+check '^Subject: .* backup default SUCCESS statistics\.' "$MOCK_MAIL"
+export NOTIFY_ON=invalid
+run 0 backup -i 101
+check '^Subject: .* backup default SUCCESS statistics\.' "$MOCK_MAIL"
+unset NOTIFY_ON
 printf 'Status tests passed.\n'

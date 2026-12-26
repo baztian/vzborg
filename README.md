@@ -83,6 +83,10 @@ VzBorg accepts one of the following commands:
 
 Backup and purge jobs print a per-guest summary and an overall `SUCCESS` or `FAILED` result.
 If `NOTIFY_TO` is configured, the result also appears in the statistics email subject and body.
+To receive statistics email only for failed backup and purge jobs, set `NOTIFY_ON="failure"`
+in `/etc/vzborg/default` or the additional configuration file selected with `-c`.
+The default is `NOTIFY_ON="all"`, which sends email for both successful and failed jobs.
+Any other value also sends email for all jobs.
 A backup job skips the guest's purge if its backup fails. Purge and compact failures make the job fail.
 
 Exit status is `0` for success, `2` for a completed job with backup, purge, or compact failures,
@@ -91,6 +95,7 @@ interruptions retain their signal exit status. Borg warnings that return a nonze
 failures. A failed notification is reported on
 standard error but does not change the job exit status. Reports and temporary-file cleanup are attempted
 when the job exits, including on errors and interruptions, once the report files can be created.
+Failures before report files can be created may not produce a statistics email.
 
 ### Configuration file:
 

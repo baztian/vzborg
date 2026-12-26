@@ -1122,7 +1122,7 @@ finish_job() {
             cat "${detail_file}" >>"${summary_file}"
         fi
         # Send VzBorg statistics mail
-        if [[ -n ${NOTIFY_TO:-} ]]; then
+        if [[ -n ${NOTIFY_TO:-} && ( ${NOTIFY_ON:-all} != failure || $result == FAILED ) ]]; then
             if { printf 'Subject: %s - VzBorg %s %s %s statistics.\n\n' "$(hostname)" "${vzborg_command}" "${config_name}" "${result}"; cat "${summary_file}"; } | sendmail ${NOTIFY_TO}; then
                 say "Host $(hostname) - ${vzborg_command} statistics mail sent."
             else
